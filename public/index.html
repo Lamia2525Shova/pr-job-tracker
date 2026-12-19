@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PR Job Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>PR Job Tracker</h1>
+    <p class="lead">Which of your jobs could count toward permanent residence, and how many hours do you have so far?</p>
+
+    <section class="hours" aria-labelledby="hours-title">
+      <h2 id="hours-title">Canadian work experience</h2>
+      <p class="total"><strong id="counted">0</strong> of <span id="needed">1,560</span> hours</p>
+      <progress id="bar" max="100" value="0" aria-labelledby="hours-title"></progress>
+      <p id="not-counted" class="quiet"></p>
+      <form id="week-form">
+        <label>Job <select name="jobId" required></select></label>
+        <label>Week starting (Monday) <input type="date" name="weekOf" required></label>
+        <label>Hours <input type="number" name="hours" min="0.25" max="168" step="0.25" required></label>
+        <label class="tick"><input type="checkbox" name="fullTimeStudent"> I was a full-time student</label>
+        <button>Log week</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="jobs-title">
+      <h2 id="jobs-title">Jobs</h2>
+      <p id="empty" class="quiet">No jobs yet. Add the first one below.</p>
+      <ul id="jobs"></ul>
+    </section>
+
+    <section aria-labelledby="add-title">
+      <h2 id="add-title">Add a job</h2>
+      <form id="job-form">
+        <label>Company <input name="company" maxlength="100" required></label>
+        <label>Job title <input name="title" maxlength="100" required></label>
+        <label>Province
+          <select name="province">
+            <option>AB</option><option>BC</option><option>MB</option><option>NB</option><option>NL</option>
+            <option>NS</option><option>NT</option><option>NU</option><option selected>ON</option><option>PE</option>
+            <option>QC</option><option>SK</option><option>YT</option>
+          </select>
+        </label>
+        <label>TEER level
+          <select name="teer">
+            <option value="">Not sure yet</option>
+            <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+          </select>
+        </label>
+        <label>Work type
+          <select name="workType">
+            <option value="employee">Employee</option>
+            <option value="self-employed">Self-employed</option>
+          </select>
+        </label>
+        <label>Status
+          <select name="status">
+            <option value="saved">Saved</option><option value="applied">Applied</option>
+            <option value="interview">Interview</option><option value="offer">Offer</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </label>
+        <label class="wide">Link to the posting <input type="url" name="link" placeholder="https://"></label>
+        <label class="tick"><input type="checkbox" name="citizensOrPrOnly"> Only open to citizens and permanent residents</label>
+        <button>Add job</button>
+      </form>
+    </section>
+
+    <p id="message" role="status"></p>
+    <footer class="quiet">A planning aid, not immigration advice. Check the current rules on
+      <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/canadian-experience-class.html">canada.ca</a>.</footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
