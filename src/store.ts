@@ -1,7 +1,7 @@
-/** Keeps the data in one JSON file. Simple on purpose: this app has one user. */
-import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+/**
+ * Holds the jobs and weeks, and refuses duplicates. It doesn't know where the
+ * data is kept: file.ts saves to a file, and browser.ts saves in the browser.
+ */
 import type { Data, Job, JobInput, Status, Week, WeekInput } from "./types.ts";
 
 export class ConflictError extends Error {}
@@ -9,11 +9,11 @@ export class NotFoundError extends Error {}
 
 export class Store {
   readonly data: Data;
-  private readonly file: string;
+  private readonly save: (data: Data) => void;
 
-  constructor(file: string) {
-    this.file = file;
-    this.data = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Data) : { jobs: [], weeks: [] };
+  constructor(data: Data, save: (data: Data) => void) {
+    this.data = data;
+    this.save = save;
   }
 
   addJob(input: JobInput): Job {
@@ -21,16 +21,16 @@ export class Store {
       (job) => key(job.company) === key(input.company) && key(job.title) === key(input.title),
     );
     if (same) throw new ConflictError("You already added this job.");
-    const job: Job = { ...input, id: randomUUID(), createdAt: new Date().toISOString() };
+    const job: Job = { ...input, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
     this.data.jobs.push(job);
-    this.save();
+    this.save(this.data);
     return job;
   }
 
   setStatus(id: string, status: Status): Job {
     const job = this.findJob(id);
     job.status = status;
-    this.save();
+    this.save(this.data);
     return job;
   }
 
@@ -40,7 +40,7 @@ export class Store {
       throw new ConflictError("This job has logged hours, so it can't be deleted.");
     }
     this.data.jobs.splice(this.data.jobs.indexOf(job), 1);
-    this.save();
+    this.save(this.data);
   }
 
   /** A double click or a retried request must not count the same week twice. */
@@ -48,9 +48,9 @@ export class Store {
     this.findJob(input.jobId);
     const same = this.data.weeks.some((week) => week.jobId === input.jobId && week.weekOf === input.weekOf);
     if (same) throw new ConflictError("You already logged this week for this job.");
-    const week: Week = { ...input, id: randomUUID() };
+    const week: Week = { ...input, id: crypto.randomUUID() };
     this.data.weeks.push(week);
-    this.save();
+    this.save(this.data);
     return week;
   }
 
@@ -60,13 +60,6 @@ export class Store {
     return job;
   }
 
-  /** Write to a second file and rename it, so a crash can't leave half a file. */
-  private save(): void {
-    mkdirSync(dirname(this.file), { recursive: true });
-    const temp = `${this.file}.tmp`;
-    writeFileSync(temp, JSON.stringify(this.data, null, 2));
-    renameSync(temp, this.file);
-  }
 }
 
 function key(text: string): string {

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { createApp } from "../src/app.ts";
-import { Store } from "../src/store.ts";
+import { openFileStore } from "../src/file.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "pr-job-tracker-"));
 const file = join(dir, "tracker.json");
@@ -13,7 +13,7 @@ let base = "";
 let server: ReturnType<ReturnType<typeof createApp>["listen"]>;
 
 before(async () => {
-  server = createApp(new Store(file), () => "2026-12-18").listen(0, "127.0.0.1");
+  server = createApp(openFileStore(file), () => "2026-12-18").listen(0, "127.0.0.1");
   await new Promise((done) => server.once("listening", done));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -43,7 +43,7 @@ test("add a job, log a week, and keep both after a restart", async () => {
   assert.equal((await send("GET", "/api/summary")).body.progress.countedHours, 30);
 
   assert.equal((await send("DELETE", `/api/jobs/${job.body.id}`)).status, 409, "a job with hours is kept");
-  assert.equal(new Store(file).data.weeks.length, 1);
+  assert.equal(openFileStore(file).data.weeks.length, 1);
 });
 
 test("the same company and title is refused, whatever the capitals", async () => {

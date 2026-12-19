@@ -7,13 +7,16 @@ the Canadian Experience Class (CEC), and add up the hours that count.
 - `npm start`: run at http://localhost:3000
 - `npm test`: run all tests
 - `npm run typecheck`: check types
+- `npm run build`: make the GitHub Pages version in `dist/`
 
 Run `npm run typecheck` and `npm test` before saying a change is done.
 
 ## Where things are
 - `src/rules.ts`: the PR rules. Pure functions, with no files or network
 - `src/validate.ts`: every request body goes through here first
-- `src/store.ts`: reads and writes the JSON file
+- `src/store.ts`: the jobs and weeks, and the duplicate checks
+- `src/file.ts`: saves to a JSON file (server version)
+- `src/browser.ts`: saves in the browser (GitHub Pages version). It has the same routes as `src/app.ts`, so change both together
 - `src/app.ts`: the routes. `src/server.ts` only starts it
 - `public/`: the page, in plain HTML, CSS and JavaScript
 

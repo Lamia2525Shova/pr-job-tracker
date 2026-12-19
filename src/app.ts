@@ -1,6 +1,6 @@
 import express, { type ErrorRequestHandler } from "express";
 import { fileURLToPath } from "node:url";
-import { checkJob, progress } from "./rules.ts";
+import { checkJob, localToday, summary } from "./rules.ts";
 import { ConflictError, NotFoundError, type Store } from "./store.ts";
 import { InputError, parseJob, parseStatus, parseWeek } from "./validate.ts";
 
@@ -10,10 +10,7 @@ export function createApp(store: Store, today: () => string = localToday) {
   app.use(express.static(fileURLToPath(new URL("../public", import.meta.url))));
 
   app.get("/api/summary", (_req, res) => {
-    res.json({
-      jobs: store.data.jobs.map((job) => ({ ...job, check: checkJob(job) })),
-      progress: progress(store.data, today()),
-    });
+    res.json(summary(store.data, today()));
   });
 
   app.post("/api/jobs", (req, res) => {
@@ -46,9 +43,4 @@ export function createApp(store: Store, today: () => string = localToday) {
   };
   app.use(onError);
   return app;
-}
-
-/** Today in the computer's own time zone. "en-CA" formats dates as YYYY-MM-DD. */
-function localToday(): string {
-  return new Date().toLocaleDateString("en-CA");
 }

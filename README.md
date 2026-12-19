@@ -7,7 +7,13 @@ the Canadian Experience Class (CEC), and adds up the hours that count toward the
 > A planning aid, not immigration advice. Check the current rules on
 > [canada.ca](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/canadian-experience-class.html).
 
-## Run it
+## Try it
+
+Live version: https://lamia2525shova.github.io/pr-job-tracker/
+
+It has no server. What you enter is saved in your own browser and is never sent anywhere.
+
+## Run it yourself
 
 Needs Node.js 20 or newer.
 
@@ -17,7 +23,7 @@ npm start        # then open http://localhost:3000
 npm test
 ```
 
-Your data stays on your computer, in `data/tracker.json`, which Git ignores.
+This version runs a small server and keeps your data in `data/tracker.json`, which Git ignores.
 
 ## What it checks
 
@@ -32,8 +38,12 @@ Your data stays on your computer, in `data/tracker.json`, which Git ignores.
 
 ## How it is built
 
-Node.js, TypeScript and Express, with a plain HTML page and one JSON file for storage. The
-rules are pure functions in `src/rules.ts`, so they can be tested without a server.
+Node.js, TypeScript and Express, with a plain HTML page. The rules are pure functions in
+`src/rules.ts`, so they can be tested without a server.
+
+`npm run build` makes the live version: the same page, rules and checks, with the server
+replaced by `src/browser.ts`. Every push to `main` is tested, built and published by
+`.github/workflows/pages.yml`.
 
 Cases the tests cover include two jobs in one week, the same week logged twice, 1,559 hours
 not showing as 100%, dates that don't exist, and unsafe links.

@@ -67,6 +67,19 @@ export function progress(data: Data, today: string): Progress {
   };
 }
 
+/** Everything the page shows. */
+export function summary(data: Data, today: string) {
+  return {
+    jobs: data.jobs.map((job) => ({ ...job, check: checkJob(job) })),
+    progress: progress(data, today),
+  };
+}
+
+/** Today in the computer's own time zone. "en-CA" formats dates as YYYY-MM-DD. */
+export function localToday(): string {
+  return new Date().toLocaleDateString("en-CA");
+}
+
 // YYYY-MM-DD strings sort in date order, so they can be compared as text.
 function yearsBefore(day: string, years: number): string {
   return `${Number(day.slice(0, 4)) - years}${day.slice(4)}`;
